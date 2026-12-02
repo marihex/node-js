@@ -1,3 +1,4 @@
+import { EmailTypeEnum } from "../enums/email-type.enum.js";
 import { TokenTypeEnum } from "../enums/token-type.enum.js";
 import { ApiError } from "../errors/api.errors.js";
 import type {
@@ -7,6 +8,7 @@ import type {
 import type { ISignIn, IUser } from "../interfaces/user.interface.js";
 import { tokenRepository } from "../repositories/token.repositories.js";
 import { userRepository } from "../repositories/user.repository.js";
+import { emailService } from "./email.service.js";
 import { passwordService } from "./password.service.js";
 import { tokenService } from "./token.service.js";
 
@@ -24,6 +26,11 @@ class AuthService {
     });
 
     await tokenRepository.create({ ...tokens, _userId: user._id! });
+    await emailService.sendMail(
+      EmailTypeEnum.WELCOME,
+      "rinareznik13@gmail.com",
+      { name: user.name },
+    );
 
     return { user, tokens };
   }
